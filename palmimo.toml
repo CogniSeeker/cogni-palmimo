@@ -5,28 +5,18 @@ schema = 1
 
 # App name. Use lowercase English letters, digits, and hyphens. Start with a letter and use at most 40 characters.
 # The on-device app ID is <source>.<name>. The source is the repository owner for GitHub installs and zip for ZIP installs.
-name = "my-app"
-description = "Palmimo アプリのテンプレート。Portal で設定した値をログに出します。"
+name = "cogni-palmimo"
+description = "Run a short Palmimo wave and nod demo. Live motion is opt-in."
 
-# Define the startup command as an array because it runs without a shell. Each {param} is replaced with its value from params below.
 # Portal uses `uv run` to run this command in the app directory.
-command = ["python", "main.py", "--message", "{message}", "--repeat", "{repeat}"]
+command = ["python", "main.py", "{live}"]
+devices = ["motor_display"]
 
-# Declare the devices the app uses: camera, audio, or motor_display. If omitted, the app cannot open any devices.
-# devices = ["motor_display"]
-
-[params.message]
-type = "string"
-default = "こんにちは、Palmimo!"
-max_length = 100
-description = "ログに出すメッセージ"
-
-[params.repeat]
-type = "int"
-default = 3
-min = 1
-max = 10
-description = "くり返す回数"
+[params.live]
+type = "bool"
+default = false
+flag = "--live"
+description = "Move the physical Palmimo through a wave and nod."
 
 # Declare secrets such as API keys under env. Enter their values on the Environment Variables screen in Portal.
 # [env.EXAMPLE_API_KEY]
