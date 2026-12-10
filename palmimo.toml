@@ -1,18 +1,18 @@
-# Palmimo Portal がこのアプリを一覧に出し、設定フォームを作り、起動するための定義。
-# 仕様: https://github.com/Jizai-inc/palmimo-devkit/blob/main/doc/reference/app-manifest.md
+# Manifest that tells Palmimo Portal how to list the app, build its settings form, and launch it.
+# Specification: https://github.com/Jizai-inc/palmimo-devkit/blob/main/doc/reference/app-manifest.md
 
 schema = 1
 
-# アプリ名。英小文字・数字・ハイフン（先頭は英字、40 文字まで）。
-# 端末上の ID は「<入れた場所>.<name>」になる（GitHub なら owner 名、zip なら zip）。
+# App name. Use lowercase English letters, digits, and hyphens. Start with a letter and use at most 40 characters.
+# The on-device app ID is <source>.<name>. The source is the repository owner for GitHub installs and zip for ZIP installs.
 name = "my-app"
 description = "Palmimo アプリのテンプレート。Portal で設定した値をログに出します。"
 
-# 起動コマンド。シェルは通さないので配列で書く。{param} は下の params の値に置き換わる。
-# Portal はこれをアプリのディレクトリで `uv run` 経由で実行する。
+# Define the startup command as an array because it runs without a shell. Each {param} is replaced with its value from params below.
+# Portal uses `uv run` to run this command in the app directory.
 command = ["python", "main.py", "--message", "{message}", "--repeat", "{repeat}"]
 
-# 使うデバイス。camera / audio / motor_display から選ぶ。書かなければどのデバイスも開けない。
+# Declare the devices the app uses: camera, audio, or motor_display. If omitted, the app cannot open any devices.
 # devices = ["motor_display"]
 
 [params.message]
@@ -28,8 +28,8 @@ min = 1
 max = 10
 description = "くり返す回数"
 
-# API キーなど、秘密にしたい値は env で宣言する。値は Portal の「環境変数」画面で入れる。
+# Declare secrets such as API keys under env. Enter their values on the Environment Variables screen in Portal.
 # [env.EXAMPLE_API_KEY]
 # required = false
-# description = "外部サービスの API キー"
+# description = "API key for an external service"
 # help_url = "https://example.com/api-keys"

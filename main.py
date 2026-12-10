@@ -1,7 +1,7 @@
-"""Palmimo アプリのサンプル: Portal で設定した値をログに出すだけの最小構成。
+"""Minimal Palmimo app that logs the values configured in Portal.
 
-ハードウェア（サーボ・カメラ・マイク・スピーカー）には触らないので、どの端末でも動く。
-ここを書き換えて自分のアプリにする。
+It runs on any machine without accessing the servos, camera, microphone, or speaker.
+Edit this file to build your own app.
 """
 
 import argparse
@@ -19,7 +19,7 @@ def main() -> None:
     parser.add_argument("--repeat", type=int, default=3)
     args = parser.parse_args()
 
-    # Portal のログ画面には標準出力・標準エラーがそのまま出る。
+    # Portal displays standard output and standard error as emitted on the Logs screen.
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
     logger.info("app id: %s", os.environ.get("PALMIMO_APP_ID", "(Portal の外で実行中)"))
