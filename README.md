@@ -39,9 +39,11 @@ three clear frames or two seconds of turning, whichever comes first. Three
 clear frames are required before another turn after a timeout. Face detection
 runs locally without an API key.
 
-On Palmimo, select the `face-turn` manifest variant and enable the **live**
-parameter when ready to test physical movement. You can also launch it from
-the app directory on the robot.
+The default `palmimo.toml` launches face-turn on Palmimo. Start with the
+**live** parameter off to check camera detections in the logs, then enable it
+when ready to test physical movement. The original wave-and-nod demo uses
+`palmimo.wave-nod.toml`. You can also launch face-turn from the app directory
+on the robot.
 
 ```bash
 uv run --locked python face_turn.py --head-camera --live

@@ -1,0 +1,25 @@
+# Manifest that tells Palmimo Portal how to list the app, build its settings form, and launch it.
+# Specification: https://github.com/Jizai-inc/palmimo-devkit/blob/main/doc/reference/app-manifest.md
+
+schema = 1
+
+# App name. Use lowercase English letters, digits, and hyphens. Start with a letter and use at most 40 characters.
+# The on-device app ID is <source>.<name>. The source is the repository owner for GitHub installs and zip for ZIP installs.
+name = "cogni-palmimo"
+description = "Run a short Palmimo wave and nod demo. Live motion is opt-in."
+
+# Portal uses `uv run` to run this command in the app directory.
+command = ["python", "main.py", "{live}"]
+devices = ["motor_display"]
+
+[params.live]
+type = "bool"
+default = false
+flag = "--live"
+description = "Move the physical Palmimo through a wave and nod."
+
+# Declare secrets such as API keys under env. Enter their values on the Environment Variables screen in Portal.
+# [env.EXAMPLE_API_KEY]
+# required = false
+# description = "API key for an external service"
+# help_url = "https://example.com/api-keys"
