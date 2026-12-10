@@ -1,69 +1,69 @@
 # palmimo-app-template
 
-Palmimo DevKit で動かすアプリのテンプレートです。Palmimo Portal（DevKit の管理画面）から
-インストール・起動・更新できる形になっています。
+This is a template for apps that run on Palmimo DevKit. You can install, launch, and update
+them from Palmimo Portal, the DevKit’s management interface.
 
-入っているもの:
+The template includes the following files.
 
-| ファイル | 役割 |
+| File | Purpose |
 |---|---|
-| `palmimo.toml` | Portal がアプリを一覧に出し、設定フォームを作り、起動するための定義（マニフェスト） |
-| `main.py` | サンプル。Portal で設定した値をログに出すだけで、ハードウェアには触りません |
-| `.gitignore` | `.venv/` などをコミットしないための設定 |
+| `palmimo.toml` | The manifest that tells Portal how to list the app, build its settings form, and launch it |
+| `main.py` | A sample that logs the values set in Portal without accessing any hardware |
+| `.gitignore` | Keeps files such as `.venv/` out of commits |
 
-`pyproject.toml` と `uv.lock` はあえて入れていません。手順 2 で `uv init` と `uv add` を実行して作ると、
-その時点の最新の palmimo-sdk が入ります。
+The template leaves out `pyproject.toml` and `uv.lock` on purpose. Running `uv init` and `uv add` in step 2
+creates these files and installs the latest version of palmimo-sdk available at the time.
 
-## 1. 開発手順
+## 1. Development
 
-### 必要なもの
+### Prerequisites
 
 - [uv](https://docs.astral.sh/uv/)
 - git
-- 同じネットワークにある Palmimo DevKit と、その Portal にログインできるブラウザ
+- A Palmimo DevKit on the same network and a browser you can use to sign in to its Portal
 
-### テンプレートから自分のリポジトリを作る
+### Create your repository from the template
 
-GitHub のこのリポジトリで **Use this template** → **Create a new repository** を選び、
-自分のアカウント（または組織）にリポジトリを作って clone します。
+On this GitHub repository, select **Use this template** → **Create a new repository**.
+Create the repository under your account or organization, then clone it.
 
 ```bash
 git clone https://github.com/<owner>/<repo>.git
 cd <repo>
 ```
 
-### Python プロジェクトにする
+### Set up the Python project
 
 ```bash
 uv init --app --python 3.13
 uv add palmimo-sdk
 ```
 
-- `uv init` は `pyproject.toml` と `.python-version` を作ります。テンプレートの `main.py`・`README.md`・`.gitignore` は上書きされません。
-- `uv add palmimo-sdk` で最新の palmimo-sdk が入り、`uv.lock` ができます。
-- `--python 3.13` は DevKit に入っている Python の版です。別の版を指定すると、Portal がインストール時にその版の Python を取得するので、初回のインストールに時間がかかります。
+- `uv init` creates `pyproject.toml` and `.python-version`. It leaves the template’s `main.py`, `README.md`, and `.gitignore` intact.
+- `uv add palmimo-sdk` installs the latest version of palmimo-sdk and creates `uv.lock`.
+- `--python 3.13` selects the Python version already on the DevKit. If you specify another version, Portal downloads it during installation, which makes the first install take longer.
 
-手元で動かしてみます。
+Try running the sample locally.
 
 ```bash
 uv run python main.py --message "テスト" --repeat 2
 ```
 
-### アプリを作る
+### Build your app
 
-1. `palmimo.toml` の `name` と `description` を自分のアプリに合わせて書き換えます。
-   - `name` は英小文字・数字・ハイフンで 40 文字まで（先頭は英字）です。
-   - 端末上のアプリ ID は `<入れた場所>.<name>` になります。GitHub から入れたときの「入れた場所」は owner 名、zip なら `zip` です。
-2. `main.py` を書き換えます。`palmimo_sdk` の使い方は [palmimo-devkit のドキュメント](https://github.com/Jizai-inc/palmimo-devkit/tree/main/doc)を参照してください。
-3. 必要なら `palmimo.toml` を書き換えます。
-   - `command`: 起動するコマンド。アプリのディレクトリで `uv run` を通して実行されます。
-   - `[params.*]`: Portal の画面から変えられる設定。`command` の中の `{名前}` が設定値に置き換わります。
-   - `devices`: サーボ（`motor_display`）、カメラ（`camera`）、マイク・スピーカー（`audio`）を使うときに宣言します。宣言しないデバイスはアプリから開けません。
-   - `[env.*]`: API キーなどの秘密の値。値は Portal の「環境変数」画面で入れます。
+1. Edit `name` and `description` in `palmimo.toml` to match your app.
+   - `name` can contain up to 40 lowercase English letters, digits, and hyphens. It must start with a letter.
+   - The app ID on the device is `<source>.<name>`. The source is the repository owner for a GitHub install and `zip` for a ZIP install.
+2. Edit `main.py`. For how to use `palmimo_sdk`, see the [palmimo-devkit documentation](https://github.com/Jizai-inc/palmimo-devkit/tree/main/doc).
+3. Edit `palmimo.toml` as needed.
+   - `command` defines the startup command. Portal runs it through `uv run` in the app directory.
+   - `[params.*]` defines settings you can change in Portal. The corresponding setting value replaces each `{name}` placeholder in `command`.
+   - `devices` declares the hardware the app uses. Use `motor_display` for servos, `camera` for the camera, and `audio` for the microphone and speaker. The app can open only the devices it declares.
+   - `[env.*]` declares secrets such as API keys. Enter their values on the **Environment Variables** screen in Portal.
 
-   書き方の全体は [マニフェストの仕様](https://github.com/Jizai-inc/palmimo-devkit/blob/main/doc/reference/app-manifest.md)にあります。
+   See the [manifest specification](https://github.com/Jizai-inc/palmimo-devkit/blob/main/doc/reference/app-manifest.md) for the full format.
 
-4. `pyproject.toml`・`uv.lock`・`.python-version` も含めてコミットし、push します。
+4. Commit and push the changes, including `pyproject.toml`, `uv.lock`, and `.python-version`.
 
 ```bash
 git add .
@@ -71,105 +71,105 @@ git commit -m "My first Palmimo app"
 git push
 ```
 
-`uv.lock` は必ずコミットしてください。Portal は `uv.lock` どおりに依存を入れるので、手元と DevKit で同じ版がそろいます。
+Always commit `uv.lock`. Portal uses it to install the same dependency versions on the DevKit that you use locally.
 
-## 2. DevKit へのインストール（アップロード）
+## 2. Install on the DevKit (upload)
 
-入れ方は 3 つあります。**GitHub から入れるのがおすすめです**。push するだけで、あとから Portal で更新できます。
+There are three ways to install an app. **Installing from GitHub is recommended.** After you push changes, you can update the app from Portal.
 
-### GitHub から入れる（公開リポジトリ）
+### Install from GitHub (public repository)
 
-1. Portal の **アプリ** を開き、**アプリを追加** を押します。
+1. In Portal, open **Apps** and click **Add App**.
 
-   ![アプリ一覧](docs/images/01-apps.jpg)
+   ![App list](docs/images/01-apps.jpg)
 
-2. **GitHub URL** タブで、リポジトリの URL とブランチ（またはタグ）を入れて **インストール** を押します。
-   `palmimo.toml` がリポジトリの直下にないときは、**サブディレクトリ** にそのディレクトリを入れます。
+2. In the **GitHub URL** tab, enter the repository URL and branch or tag, then click **Install**.
+   If `palmimo.toml` is outside the repository root, enter its directory in **Subdirectory**.
 
-   ![GitHub URL から追加](docs/images/02-add-github.jpg)
+   ![Add an app from a GitHub URL](docs/images/02-add-github.jpg)
 
-3. 確認画面で **ID**（端末上の名前）を確かめて **インストール** を押します。同じ名前のアプリがすでにあると `-2` などが付きます。ここで名前を変えることもできます。
+3. On the confirmation screen, check the **ID** (the app’s name on the device) and click **Install**. If an app with the same name already exists, Portal adds a suffix such as `-2`. You can also change the name here.
 
-   ![インストールの確認](docs/images/03-install-dialog.jpg)
+   ![Confirm installation](docs/images/03-install-dialog.jpg)
 
-4. インストールが終わると、アプリの画面が開きます。
+4. Once installation finishes, Portal opens the app’s page.
 
-   ![アプリの画面](docs/images/04-app-detail.jpg)
+   ![App details](docs/images/04-app-detail.jpg)
 
-### GitHub から入れる（非公開リポジトリ）
+### Install from GitHub (private repository)
 
-非公開リポジトリは、先に Portal にアクセストークンを登録します。
+For a private repository, register an access token in Portal first.
 
-1. GitHub で **fine-grained personal access token** を作ります。対象のリポジトリを選び、権限は **Contents: Read-only** だけにします。
-2. Portal の **Git 認証情報** → **認証情報を追加** で、**ホスト / オーナー**（例: `github.com/<owner>`）とトークンを入れて保存します。
-   登録はオーナーごとに 1 つで、同じオーナーでもう一度保存すると置き換わります。
+1. In GitHub, create a **fine-grained personal access token**. Select the repository and grant only **Contents: Read-only**.
+2. In Portal, go to **Git Credentials** → **Add Credentials**, enter the **Host / Owner** (for example, `github.com/<owner>`) and the token, then save.
+   Portal stores one credential per owner. Saving again for the same owner replaces the existing credential.
 
-   ![Git 認証情報の追加](docs/images/09-git-credentials.jpg)
+   ![Add Git credentials](docs/images/09-git-credentials.jpg)
 
-3. あとは公開リポジトリと同じ手順で入れます。
+3. Follow the same installation steps as for a public repository.
 
-### zip で入れる
+### Install from a ZIP file
 
-GitHub を使わないときは zip でも入れられます。ただし **zip で入れたアプリには更新機能がありません**（後述）。
+You can install from a ZIP file if you aren’t using GitHub. **Apps installed from ZIP files have no built-in update option** (see below).
 
-1. zip を作ります。`git archive` を使うと、コミットしたファイルだけが入ります。`.venv/` は入れないでください（シンボリックリンクを含む zip はインストールできません）。
+1. Create a ZIP file. With `git archive`, it contains only committed files. Leave out `.venv/`. Portal cannot install ZIP files that contain symbolic links.
 
    ```bash
    git archive -o my-app.zip HEAD
    ```
 
-2. **アプリを追加** の **Zip** タブで zip を選び、**インストール** を押します。
+2. In **Add App**, open the **Zip** tab, select the ZIP file, and click **Install**.
 
-   ![zip から追加](docs/images/10-add-zip.jpg)
+   ![Add an app from a ZIP file](docs/images/10-add-zip.jpg)
 
-zip は 200 MB まで、展開後の合計は 1 GB までです。
+The ZIP file can be up to 200 MB, with a total extracted size of up to 1 GB.
 
-## 3. 起動と設定
+## 3. Launch and configure the app
 
-1. アプリの画面の **パラメータ** で値を入れて **パラメータを保存** を押します。
+1. On the app page, enter values under **Parameters** and click **Save Parameters**.
 
-   ![パラメータの設定](docs/images/05-params.jpg)
+   ![Configure parameters](docs/images/05-params.jpg)
 
-2. 右上の **起動** を押すと、**ログ** にアプリの出力が出ます。止めるときは **停止** を押します。
+2. Click **Start** in the top right to see the app’s output under **Logs**. Click **Stop** to stop it.
 
-   ![ログ](docs/images/06-logs.jpg)
+   ![Logs](docs/images/06-logs.jpg)
 
-- **自動起動** にチェックを入れると、DevKit の電源を入れたときにこのアプリが自動で起動します。
-- アプリの起動中は、ほかのアプリのインストール・更新・削除はできません。
+- Select **Autostart** to launch this app automatically when the DevKit powers on.
+- While the app is running, Portal prevents you from installing, updating, or deleting other apps.
 
-## 4. アップデート
+## 4. Update the app
 
-### GitHub から入れたアプリ
+### Apps installed from GitHub
 
-1. 手元で変更してコミットし、GitHub に push します。依存を増やしたときは `uv.lock` もコミットします。
+1. Make and commit your changes locally, then push them to GitHub. If you add dependencies, commit `uv.lock` as well.
 
    ```bash
    git commit -am "Update my app"
    git push
    ```
 
-2. Portal のアプリの画面の **ソースと更新** で **更新を確認** を押します。新しいコミットがあると **更新あり** と出るので、**更新** を押します。
+2. On the app’s Portal page, go to **Source & Updates** and click **Check for Updates**. If there is a new commit, Portal shows **Update Available**. Click **Update**.
 
-   ![更新あり](docs/images/07-update-available.jpg)
+   ![Update available](docs/images/07-update-available.jpg)
 
-3. 更新が終わると、**コミット** が push したものに変わります。パラメータ・自動起動・環境変数の設定はそのまま残ります。
+3. Once the update finishes, **Commit** shows the commit you pushed. Your parameters, autostart setting, and environment variables are preserved.
 
-   ![更新後](docs/images/08-updated.jpg)
+   ![After the update](docs/images/08-updated.jpg)
 
-- 起動中のアプリは更新できません。先に **停止** してください。
-- 入れるブランチやタグを変えるときは、**ソースと更新** の **編集** から変えます。
-- タグで入れた場合は、新しいタグを作って **編集** でそのタグに切り替えます。
+- Click **Stop** before updating a running app.
+- To change the branch or tag, select **Edit** under **Source & Updates**.
+- If you installed from a tag, create a new tag and use **Edit** to switch to it.
 
-### zip で入れたアプリ
+### Apps installed from a ZIP file
 
-zip で入れたアプリは更新できません。アプリの画面の **このアプリを削除** で削除してから、新しい zip を入れ直してください。
-パラメータなどの設定は入れ直すと消えるので、控えておいてください。
+For apps installed from ZIP files, select **Delete This App** on the app page, then install the new ZIP file.
+Make a note of your parameters and other settings first because reinstalling clears them.
 
-## 困ったとき
+## Troubleshooting
 
-- **インストールで失敗する**: エラーの内容はダイアログに出ます。多いのは次のものです。
-  - `palmimo.toml` の書き方の誤り
-  - `pyproject.toml` や `uv.lock` のコミット忘れ
-  - 非公開リポジトリで Git 認証情報を登録していない
-- **起動してすぐ止まる**: **ログ** にエラーが出ます。手元で `uv run python main.py` が動くかを先に確かめてください。
-- **マニフェストの細かい仕様**: [app-manifest.md](https://github.com/Jizai-inc/palmimo-devkit/blob/main/doc/reference/app-manifest.md)
+- **Installation fails**. The dialog shows the error. Common causes include the following.
+  - An error in `palmimo.toml`
+  - Missing commits for `pyproject.toml` or `uv.lock`
+  - Git credentials haven’t been registered for a private repository
+- **The app stops immediately after launch**. Check **Logs** for the error. First, verify that `uv run python main.py` works locally.
+- **For manifest details**, see [app-manifest.md](https://github.com/Jizai-inc/palmimo-devkit/blob/main/doc/reference/app-manifest.md).
