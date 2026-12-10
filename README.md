@@ -14,6 +14,44 @@ The template includes the following files.
 The template leaves out `pyproject.toml` and `uv.lock` on purpose. Running `uv init` and `uv add` in step 2
 creates these files and installs the latest version of palmimo-sdk available at the time.
 
+## Try the face-turn app
+
+From the repository root, run the webcam preview on your Mac.
+
+```bash
+uv run --locked python face_turn.py
+```
+
+Allow camera access if macOS prompts. The preview highlights detected faces
+and shows **TURN LEFT**, **TURN RIGHT**, or **STOP**. Move into the camera view
+from either side, then leave the frame to test the stop. Press **Q** or **Esc**
+with the preview focused to exit. Use `--camera 1` to select a second webcam.
+
+To reproduce a test with a recording, run the app with a video path.
+
+```bash
+uv run --locked python face_turn.py --video path/to/clip.mp4
+```
+
+Add `--headless` to print decisions without a preview window. The detector
+starts a turn after two consecutive frames containing a face and stops after
+three clear frames or two seconds of turning, whichever comes first. Three
+clear frames are required before another turn after a timeout. Face detection
+runs locally without an API key.
+
+On Palmimo, select the `face-turn` manifest variant and enable the **live**
+parameter when ready to test physical movement. You can also launch it from
+the app directory on the robot.
+
+```bash
+uv run --locked python face_turn.py --head-camera --live
+```
+
+Use `--head-camera` alone to check the robot camera and decision logs without
+moving the servos. The bundled
+[OpenCV Zoo YuNet model](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)
+is distributed with its [MIT license](models/yunet-license.txt).
+
 ## 1. Development
 
 ### Prerequisites
@@ -72,6 +110,43 @@ git push
 ```
 
 Always commit `uv.lock`. Portal uses it to install the same dependency versions on the DevKit that you use locally.
+
+### Palmimo SDK motions
+
+The SDK provides 18 named motions, including idle. Pass any command name below
+to `robot.set_motion(name)`. Names on the same row select the same motion.
+
+| Motion | Command names | What it does |
+|---|---|---|
+| Idle | `idle`, `stop` | Ease back to the neutral stance |
+| Forward | `forward` | Walk forward |
+| Backward | `backward` | Walk backward |
+| Strafe left | `strafe_left` | Walk sideways to the left |
+| Strafe right | `strafe_right` | Walk sideways to the right |
+| Rotate left | `rotate_left` | Turn counterclockwise in place |
+| Rotate right | `rotate_right` | Turn clockwise in place |
+| Creep | `creep` | Walk slowly, moving one leg at a time |
+| Dance | `dance` | Sway the body |
+| Body tilt | `body_tilt`, `tilt` | Tilt the body side to side |
+| Push-up | `pushup`, `push_up` | Lift and lower the body |
+| Wave | `wave`, `wave_right`, `wave_left` | Wave a front leg, using the right leg by default |
+| Two-leg wave | `wave_both` | Lift and wave both front legs |
+| Clap | `clap` | Move the front feet toward each other and back apart |
+| Bow | `bow` | Dip the chest and head, then rise |
+| Stretch | `stretch` | Extend the body upward with the feet planted, then lower |
+| Nod | `nod` | Nod the head |
+| Head shake | `head_shake`, `shake_head` | Shake the head side to side |
+
+For a local preview, instantiate `Palmimo()` without a driver, select a motion,
+and call `step_n()` to compute servo targets. On the robot, `run(seconds=...)`
+advances the selected motion at the control rate.
+
+The SDK also supports custom timed poses via `play_keyframes()`. Head aiming
+(`look()`), expressions (`set_expression()`), and speech (`say()`) are separate
+APIs. Expressions and speech require the corresponding peripherals.
+
+See the [SDK motion reference](https://docs.palmimo.dev/reference/motions/) and
+[Python API reference](https://docs.palmimo.dev/reference/api-reference/) for details.
 
 ## 2. Install on the DevKit (upload)
 
